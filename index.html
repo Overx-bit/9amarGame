@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>9amar Game | قمر</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Kufi+Arabic:wght@100..900&family=Rubik+Glitch&display=swap');
+
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #000000;
+            color: #e5e5e5;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .font-kufi {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+        }
+
+        .font-glitch {
+            font-family: 'Rubik Glitch', system-ui;
+        }
+
+        /* Monochrome Scary Text */
+        .bw-scary-text {
+            color: #e5e5e5;
+            text-shadow: 0 0 5px #fff, 0 0 20px #000;
+        }
+
+        /* Bloody Text Effect (Retained for specific story moments only) */
+        .bloody-text {
+            color: #8a0b0b;
+            text-shadow: 2px 2px 4px #000, 0 0 10px #ff0000;
+        }
+
+        /* Glitch Effects - Subtle static noise */
+        .glitch-layer {
+            /* animation removed for static background requirement */
+        }
+
+        /* THE SCARY FACE - STATIC BACKGROUND */
+        .scary-face {
+            width: 260px;
+            /* Slightly larger presence */
+            height: 260px;
+            position: relative;
+            filter: blur(0.5px) contrast(1.3) grayscale(0.8);
+            margin: 0 auto;
+            /* No transitions or animations */
+        }
+
+        .head-shape {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, #1a1a1a, #000);
+            border-radius: 45% 45% 50% 50%;
+            box-shadow: inset 0 0 50px #000;
+        }
+
+        .eye {
+            position: absolute;
+            top: 35%;
+            width: 28px;
+            height: 20px;
+            background: #e5e5e5;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            /* STATIC EYES - No blinking animation */
+        }
+
+        .eye.left {
+            left: 22%;
+        }
+
+        .eye.right {
+            right: 22%;
+        }
+
+        .pupil {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            background: #000;
+            border-radius: 50%;
+        }
+
+        /* The WIDE SMILE - STATIC */
+        .mouth {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            /* Very Wide */
+            height: 70px;
+            border-bottom: 6px solid #ccc;
+            border-radius: 10% 10% 80% 80%;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            background: #0a0000;
+        }
+
+        /* Teeth */
+        .mouth::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background-image: linear-gradient(90deg, transparent 50%, #000 50%);
+            background-size: 15px 100%;
+            opacity: 0.2;
+        }
+
+        /* Red Mode (Static State Change) */
+        .face-evil .eye {
+            background: #300;
+            box-shadow: 0 0 15px #500;
+        }
+
+        .face-evil .pupil {
+            background: #f00;
+            width: 3px;
+            height: 3px;
+        }
+
+        .face-evil .mouth {
+            border-bottom: 8px solid #8a0b0b;
+            width: 200px;
+            /* Extremely wide */
+            height: 90px;
+            border-radius: 0 0 100% 100%;
+            filter: drop-shadow(0 0 8px #300);
+        }
+
+        /* Floating Animation for Choices */
+        .choice-appear {
+            animation: floatUp 1.5s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes floatUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Input Styling */
+        input {
+            background: #111;
+            border: 1px solid #333;
+            color: #d1d5db;
+            text-align: center;
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #fff;
+            box-shadow: 0 0 10px #555;
+        }
+
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-end infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen flex flex-col items-center bg-black overflow-hidden relative">
+
+    <!-- Screen Noise Overlay -->
+    <div
+        class="fixed inset-0 pointer-events-none opacity-[0.08] z-50 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJnoiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjY1IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2cpIiBvcGFjaXR5PSIwLjUiLz48L3N2Zz4=')]">
+    </div>
+
+    <!-- Game Container -->
+    <main id="game-container" class="relative w-full max-w-md h-full flex flex-col justify-between p-6 z-10">
+
+        <!-- Header -->
+        <header class="w-full flex justify-between items-center z-20 absolute top-4 left-0 px-6">
+            <div class="flex items-center gap-2">
+                <button id="terms-btn"
+                    class="text-xs text-gray-400 border border-gray-600 px-4 py-1 rounded hover:bg-white hover:text-black transition-colors font-kufi">
+                    تعليمات
+                </button>
+            </div>
+        </header>
+
+        <!-- Visual Area -->
+        <div id="visual-stage" class="flex-1 flex items-center justify-center relative mt-10 min-h-[45%]">
+            <!-- The Scary Face -->
+            <div id="the-face" class="scary-face hidden">
+                <div class="head-shape"></div>
+                <div class="eye left">
+                    <div class="pupil"></div>
+                </div>
+                <div class="eye right">
+                    <div class="pupil"></div>
+                </div>
+                <div class="mouth"></div>
+            </div>
+        </div>
+
+        <!-- Narrative Area -->
+        <div id="narrative-area" class="flex-1 flex flex-col justify-end space-y-6 pb-12">
+            <div id="text-container"
+                class="text-xl leading-relaxed text-center font-amiri text-gray-300 min-h-[100px] flex flex-col items-center justify-center">
+                <!-- Text Injected Here -->
+            </div>
+
+            <!-- Input Container (Hidden by default) -->
+            <div id="input-container" class="hidden w-full flex-col items-center gap-4">
+                <input type="text" id="player-input" class="w-full max-w-xs p-3 rounded text-lg border-gray-700"
+                    placeholder="..." autocomplete="off">
+                <button id="submit-input"
+                    class="text-white border border-gray-500 hover:bg-white hover:text-black px-6 py-2 rounded font-kufi transition-colors">
+                    تأكيد
+                </button>
+            </div>
+
+            <!-- Choices Area -->
+            <div id="choices-container"
+                class="hidden w-full flex flex-col items-center space-y-3 opacity-0 transition-opacity duration-500">
+                <!-- Buttons injected by JS -->
+            </div>
+
+            <!-- Start Button (Initial only) -->
+            <div id="start-area" class="w-full flex flex-col items-center space-y-10">
+                <div class="text-center space-y-4">
+                    <h1 class="text-7xl font-glitch bw-scary-text tracking-widest">9AMAR</h1>
+                    <p class="font-kufi text-gray-400 text-sm tracking-[0.3em]">Game</p>
+                </div>
+                <button id="start-btn"
+                    class="border border-white/40 text-gray-200 hover:bg-white hover:text-black hover:border-white px-14 py-4 rounded-sm text-lg font-kufi transition-all duration-500">
+                    ابدأ
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black opacity-0 pointer-events-none transition-opacity duration-500">
+        <div
+            class="bg-black border border-white/20 p-8 max-w-sm text-center space-y-6 rounded-none m-4 shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+            <h2 class="text-white font-kufi text-xl font-bold tracking-wider">تعليمات</h2>
+            <div class="text-gray-400 font-amiri text-lg space-y-4 leading-relaxed text-right dir-rtl">
+                <p>1. هذه اللعبة نفسية وتعتمد على خياراتك الشخصية.</p>
+                <p>2. "قمر" فتاة هاربة من والدها المشعوذ. ساعدها.</p>
+                <p class="text-red-500 font-bold">3. تنبيه هام جداً:</p>
+                <p>في نهاية اللعبة،
+
+                    . للخروج، ستحتاج إلى كود مكون من 50 رمزاً.</p>
+                <p>اللعبة ستعطيك رمزاً واحداً فقط. عليك البحث عن باقي الرموز مع لاعبين آخرين في تيك توك عبر الهاشتاغ
+                    <span class="text-white">#9amar-game</span>.
+                </p>
+            </div>
+            <button id="close-terms"
+                class="mt-4 border border-gray-600 px-6 py-2 rounded text-gray-400 hover:bg-gray-800 font-kufi text-sm">
+                فهمت
+            </button>
+        </div>
+    </div>
+
+    <!-- YouTube Audio Player (Hidden) -->
+    <div id="bg-player" class="fixed top-0 left-0 w-0 h-0 overflow-hidden pointer-events-none opacity-0"></div>
+
+    <script>
+        // --- YOUTUBE AUDIO INTEGRATION ---
+        var player;
+        var youtubeReady = false;
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('bg-player', {
+                height: '0',
+                width: '0',
+                videoId: '6RtEozldYkg', // New Horror Ambient
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': '6RtEozldYkg',
+                    'disablekb': 1,
+                    'fs': 0
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            youtubeReady = true;
+            event.target.setVolume(35); // Low-medium volume
+        }
+
+        // --- GAME STATE ---
+        const state = {
+            stage: 0,
+            playerName: "مجهول",
+            playerAge: "0",
+            inventory: [],
+            audioContext: null
+        };
+
+        // --- DOM ELEMENTS ---
+        const els = {
+            container: document.getElementById('game-container'),
+            visual: document.getElementById('visual-stage'),
+            face: document.getElementById('the-face'),
+            text: document.getElementById('text-container'),
+            choices: document.getElementById('choices-container'),
+            inputContainer: document.getElementById('input-container'),
+            input: document.getElementById('player-input'),
+            submitInput: document.getElementById('submit-input'),
+            startBtn: document.getElementById('start-btn'),
+            startArea: document.getElementById('start-area'),
+            termsBtn: document.getElementById('terms-btn'),
+            termsModal: document.getElementById('terms-modal'),
+            closeTerms: document.getElementById('close-terms')
+        };
+
+        // --- AUDIO ENGINE ---
+        function initAudio() {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } else if (state.audioContext.state === 'suspended') {
+                state.audioContext.resume();
+            }
+            if (youtubeReady && player && player.playVideo) {
+                player.playVideo();
+            }
+        }
+
+        function playSound(type) {
+            // SILENT MODE FOR UI INTERACTIONS AS REQUESTED
+            // Only background ambience from YouTube plays.
+            return;
+        }
+
+        // --- STORY NODES ---
+        // 70 Sections: Intro -> Sibling -> Escape -> Forest -> Rituals -> Prison -> End
+        const storyNodes = [
+            // 0-5: INTRO
+            { id: 0, t: "من بالخارج؟", vis: "dark", type: "choice", choices: [{ t: "أنا صاحب المنزل", next: 1 }, { t: "أنتِ من طرق الباب", next: 1 }] },
+            { id: 1, t: "افتح الباب.. أرجوك. إنه يلاحقني.", vis: "dim", type: "choice", choices: [{ t: "افتح الباب", next: 2 }, { t: "من يلاحقك؟", next: 2 }] },
+            { id: 2, t: "أبي.. الساحر. لقد أحرق وجهي.", vis: "evil", type: "choice", choices: [{ t: "يا إلهي!", next: 3 }, { t: "ادخلي بسرعة", next: 3 }] },
+            { id: 3, t: "شكراً لك. الظلام في الخارج يهمس باسمي.. 'قمر'.", vis: "smile", type: "choice", choices: [{ t: "اسمك قمر؟", next: 4 }, { t: "وجهك ينزف", next: 4 }] },
+            { id: 4, t: "لا تنظر لوجهي كثيراً.. قد تصاب باللعنة. ما اسمك؟", vis: "smile", type: "input-name", next: 5 },
+            { id: 5, t: "أهلاً %NAME%. اسمك يحمل رنيناً قديماً.. هل أنت كبير في السن؟", vis: "dim", type: "input-age", next: 6 },
+
+            // 6-15: THE INFANT SIBLING & RITUALS START
+            { id: 6, t: "%AGE% سنة.. عمر مناسب للتضحية. أمزح معك.", vis: "evil", type: "choice", choices: [{ t: "مزحة مرعبة", next: 7 }, { t: "ماذا تقصدين؟", next: 7 }] },
+            { id: 7, t: "اسمع.. لم آتِ وحدي. أخي الرضيع معي. تركته عند الشجرة.", vis: "shake", type: "choice", choices: [{ t: "لماذا تركتيه؟", next: 8 }, { t: "يجب أن نحضره", next: 8 }] },
+            { id: 8, t: "كان يبكي.. وأبي يسمع البكاء من مسافة أميال.", vis: "dim", type: "choice", choices: [{ t: "أحضره فوراً", next: 9 }, { t: "هل هو حي؟", next: 9 }] },
+            { id: 9, t: "أنا خائفة من الخروج. هل تخرج معي يا %NAME%؟", vis: "smile", type: "choice", choices: [{ t: "نعم سأحميك", next: 10 }, { t: "سأذهب وحدي", next: 10 }] },
+            { id: 10, t: "الرياح قوية في الخارج. الشجرة تبدو كيدِ شيطان.", vis: "dark", type: "choice", choices: [{ t: "أين الرضيع؟", next: 11 }, { t: "أسمع صوتاً", next: 11 }] },
+            { id: 11, t: "إنه هناك.. في السلة. لكنه لا يتحرك.", vis: "dim", type: "choice", choices: [{ t: "تفحصيه", next: 12 }, { t: "احملي السلة", next: 12 }] },
+            { id: 12, t: "يجب أن نتأكد من أنه حي. استخدم ضوء هاتفك لتفحصه.", vis: "shake", type: "choice", choices: [{ t: "[ شغّل الكشاف ]", next: 13 }, { t: "لا، الظلام آمن", next: 13 }] },
+            { id: 13, t: "الضوء كشف الحقيقة.. السلة فارغة! وهناك آثار دماء.", vis: "evil", type: "choice", choices: [{ t: "أين ذهب؟", next: 14 }, { t: "هذا فخ!", next: 14 }] },
+            { id: 14, t: "لقد سبقتنا شياطين الغابة! يجب أن نركض للغابة الجنوبية!", vis: "shake", type: "choice", choices: [{ t: "اركض يساراً", next: 15 }, { t: "اركض يميناً", next: 15 }] },
+            { id: 15, t: "لا تتوقف! أنفاسهم خلفنا مباشرة.", vis: "glitch", type: "choice", choices: [{ t: "أنا متعب", next: 16 }, { t: "أسرعي يا قمر", next: 16 }] },
+
+            // 16-30: THE FOREST & RITUAL ACTIONS
+            { id: 16, t: "اختبئ خلف هذه الصخرة.. لا تتحرك.", vis: "dim", type: "choice", choices: [{ t: "أنا صامت", next: 17 }, { t: "قلبي يخفق بشدة", next: 17 }] },
+            { id: 17, t: "لقد أخذوه.. أخي الصغير.", vis: "smile", type: "choice", choices: [{ t: "سنستعيده", next: 18 }, { t: "لا أمل", next: 18 }] },
+            { id: 18, t: "يوجد طريقة.. لكنها تتطلب دماً.", vis: "dim", type: "choice", choices: [{ t: "ماذا تعني؟", next: 19 }, { t: "لن أفعل ذلك", next: 19 }] },
+            { id: 19, t: "أبي ترك علامات على الأشجار. هل تراها؟", vis: "smile", type: "choice", choices: [{ t: "أرى ظلالاً", next: 20 }, { t: "لا شيء هناك", next: 20 }] },
+            { id: 20, t: "استخدم كاميرا هاتفك.. الشياطين تظهر فقط في الصور.", vis: "evil", type: "choice", choices: [{ t: "[ التقط صورة ]", next: 21 }, { t: "أنا خائف", next: 21 }] },
+            { id: 21, t: "(صوت الكاميرا)... انظر للصورة! وجه مشوه يبتسم خلفك!", vis: "glitch", type: "choice", choices: [{ t: "يا إلهي!", next: 22 }, { t: "احذفها فوراً", next: 22 }] },
+            { id: 22, t: "إنه يراقبنا. يجب أن نصل لسجن الغابة القديم.", vis: "smile", type: "choice", choices: [{ t: "سجن؟", next: 23 }, { t: "لماذا هناك؟", next: 23 }] },
+            { id: 23, t: "هناك مخبأ سري محصن ضد السحر.", vis: "dim", type: "choice", choices: [{ t: "لنتحرك", next: 24 }, { t: "أنت تخفين شيئاً", next: 24 }] },
+            { id: 24, t: "الطريق مظلم جداً.. والزاحفون يستيقظون.", vis: "shake", type: "choice", choices: [{ t: "من هم؟", next: 25 }, { t: "امشِ بصمت", next: 25 }] },
+            { id: 25, t: "أحتاج أن تمسك يدي. يدك باردة يا %NAME%.", vis: "glitch", type: "choice", choices: [{ t: "امسك يدها", next: 26 }, { t: "ابقي قريبة فقط", next: 26 }] },
+            { id: 26, t: "انظر.. هل ترى ذلك الشيء المعلق؟", vis: "dim", type: "choice", choices: [{ t: "دمية؟", next: 27 }, { t: "جثة؟", next: 27 }] },
+            { id: 27, t: "إنها دمية أمي المسحورة. يجب أن نحرقها لنعبر.", vis: "evil", type: "choice", choices: [{ t: "[ أشعل الولاعة ]", next: 28 }, { t: "لا تلمسيها", next: 28 }] },
+            { id: 28, t: "النار تلتهم الدمية.. وتسمع صرخة طفل!", vis: "smile", type: "choice", choices: [{ t: "ماذا فعلنا؟", next: 29 }, { t: "استمري", next: 29 }] },
+            { id: 29, t: "الآن الطريق مفتوح. المفتاح سقط من الدمية.", vis: "dim", type: "choice", choices: [{ t: "خذ المفتاح", next: 30 }, { t: "اتركيه", next: 30 }] },
+            { id: 30, t: "هذا المفتاح يفتح بوابة الألم.", vis: "evil", type: "choice", choices: [{ t: "بوابة ماذا؟", next: 31 }, { t: "لا أريد فتحه", next: 31 }] },
+
+            // 31-50: THE PRISON & CANDLE RITUALS
+            { id: 31, t: "بوابة السجن أمامنا. هل تشعر بالثقل في صدرك؟", vis: "smile", type: "choice", choices: [{ t: "نعم", next: 32 }, { t: "لا", next: 32 }] },
+            { id: 32, t: "إنه خوفك يتغذى عليه المكان.", vis: "shake", type: "choice", choices: [{ t: "توقفي!", next: 33 }, { t: "أين المفتاح؟", next: 33 }] },
+            { id: 33, t: "ضع المفتاح في القفل وأدره ببطء.", vis: "glitch", type: "choice", choices: [{ t: "[ افتح البوابة ]", next: 34 }, { t: "أتردد", next: 34 }] },
+            { id: 34, t: "(صوت صرير معدني مخيف).. لقد دخلنا.", vis: "smile", type: "choice", choices: [{ t: "الظلام دامس", next: 35 }, { t: "أغلقي الباب", next: 35 }] },
+            { id: 35, t: "يجب أن نقيم طقوس الحماية. نحتاج لثلاث شمعات.", vis: "dark", type: "choice", choices: [{ t: "ليس معي شمع", next: 36 }, { t: "ماذا نفعل؟", next: 36 }] },
+            { id: 36, t: "هناك شموع قديمة على الأرض. التقطها.", vis: "dim", type: "choice", choices: [{ t: "[ اجمع الشموع ]", next: 37 }, { t: "لا ألمس شيئاً", next: 37 }] },
+            { id: 37, t: "الآن.. أشعل الشمعة الأولى لروح أمي.", vis: "smile", type: "choice", choices: [{ t: "[ أشعل الشمعة 1 ]", next: 38 }, { t: "أرفض", next: 38 }] },
+            { id: 38, t: "النار زرقاء.. إنها راضية. الشمعة الثانية لأخي.", vis: "dim", type: "choice", choices: [{ t: "[ أشعل الشمعة 2 ]", next: 39 }, { t: "يداي ترتجفان", next: 39 }] },
+            { id: 39, t: "تسمع صوت بكاء طفل يتوقف فجأة. الشمعة الثالثة.. لك.", vis: "dim", type: "choice", choices: [{ t: "[ أشعل الشمعة 3 ]", next: 40 }, { t: "لماذا لي؟", next: 40 }] },
+            { id: 40, t: "لأنك لن تخرج من هنا أبداً.", vis: "evil", type: "choice", choices: [{ t: "ماذا؟!", next: 41 }, { t: "كنت أعلم", next: 41 }] },
+            { id: 41, t: "أمزح معك.. انظر، الممر أضاء.", vis: "smile", type: "choice", choices: [{ t: "مزاحك ثقيل", next: 42 }, { t: "لنتقدم", next: 42 }] },
+            { id: 42, t: "الجدران مكتوب عليها بدم جديد.", vis: "glitch", type: "choice", choices: [{ t: "اقرأ المكتوب", next: 43 }, { t: "تجاهله", next: 43 }] },
+            { id: 43, t: "مكتوب: (الناجون هم الطعم).", vis: "shake", type: "choice", choices: [{ t: "من كتبه؟", next: 44 }, { t: "نحن الطعم؟", next: 44 }] },
+            { id: 44, t: "أبي هنا.. أشعر بظله يقترب.", vis: "evil", type: "choice", choices: [{ t: "اختبئي", next: 45 }, { t: "واجهيه", next: 45 }] },
+            { id: 45, t: "يقول في عقلي: سلميني %NAME% وسأعطيك وجهك القديم.", vis: "smile", type: "choice", choices: [{ t: "لا تصدقيه!", next: 46 }, { t: "ماذا ستختارين؟", next: 46 }] },
+            { id: 46, t: "وجهي القديم.. كان جميلاً جداً.", vis: "evil", type: "choice", choices: [{ t: "قمر، لا تفعلي!", next: 47 }, { t: "سأهرب", next: 47 }] },
+            { id: 47, t: "أحتاج لشخص يدخل القفص بدلاً مني.", vis: "smile", type: "choice", choices: [{ t: "ابتعدي عني", next: 48 }, { t: "أنتِ خائنة", next: 48 }] },
+            { id: 48, t: "فات الأوان. الأرضية تفتح تحتك!", vis: "dim", type: "choice", choices: [{ t: "[ حاول التمسك ]", next: 49 }, { t: "اصرخ", next: 49 }] },
+            { id: 49, t: "أنت تسقط في الظلام.. وعيناها تلمعان بالأحمر من الأعلى.", vis: "shake", type: "choice", choices: [{ t: "قمر!!!", next: 50 }, { t: "لماذا؟", next: 50 }] },
+            { id: 50, t: "وداعاً يا %NAME%.. شكراً لأنك كنت البديل.", vis: "evil", type: "choice", choices: [{ t: "لا تتركيني!", next: 51 }, { t: "سأنتقم", next: 51 }] },
+
+            // 51-65: THE CAPTURE & REALIIZATION
+            { id: 51, t: "(صوت ضحكة شيطانية يملأ المكان)", vis: "dark", type: "choice", choices: [{ t: "من هناك؟", next: 52 }, { t: "أظهر نفسك", next: 52 }] },
+            { id: 52, t: "أنا الوالد.. وقمر هي طعمتي المفضلة.", vis: "face-evil", type: "choice", choices: [{ t: "هي خدعتني", next: 53 }, { t: "أين هي؟", next: 53 }] },
+            { id: 53, t: "هي لم تخدعك. هي فقط أرادت النجاة. وأنت البديل.", vis: "glitch", type: "choice", choices: [{ t: "أخرجني", next: 54 }, { t: "ماذا تريد؟", next: 54 }] },
+            { id: 54, t: "ستبقى هنا في الظلام.. إلى الأبد.", vis: "shake", type: "choice", choices: [{ t: "لا!!!", next: 55 }, { t: "مستحيل", next: 55 }] },
+            { id: 55, t: "إلا.. إذا وجدت الرمز.", vis: "dim", type: "choice", choices: [{ t: "أي رمز؟", next: 56 }, { t: "كيف أجده؟", next: 56 }] },
+            { id: 56, t: "رمز الخروج. مكون من 30 قطعة. نثرتها بين الناجين.", vis: "smile", type: "choice", choices: [{ t: "أين الناجون؟", next: 57 }, { t: "أعطني رمزي", next: 57 }] },
+            { id: 57, t: "ابحث عنهم في العالم الآخر (تيك توك).", vis: "evil", type: "choice", choices: [{ t: "فهمت", next: 58 }, { t: "...", next: 58 }] },
+            { id: 58, t: "خذ هذا الرمز.. واحفظه جيداً.", vis: "glitch", type: "end" }
+        ];
+
+        // --- RENDER LOGIC ---
+        function renderStage(index) {
+            state.stage = index;
+            // Bounds check
+            if (index >= storyNodes.length) return;
+            const node = storyNodes.find(n => n.id === index) || storyNodes[0];
+
+            // 1. Handle Visuals
+            updateVisuals(node.vis);
+
+            // 2. Parse Text (Replace Placeholders)
+            let text = node.t.replace(/%NAME%/g, state.playerName).replace(/%AGE%/g, state.playerAge);
+
+            // 3. Type Writer Effect
+            typeWriter(text, els.text, () => {
+                // 4. Handle Input vs Choices vs End
+                if (node.type === "input-name") {
+                    showInput("اسمك؟", (val) => {
+                        state.playerName = val || "مجهول";
+                        playSound('thump');
+                        renderStage(node.next);
+                    });
+                } else if (node.type === "input-age") {
+                    showInput("عمرك؟", (val) => {
+                        state.playerAge = val || "0";
+                        playSound('thump');
+                        renderStage(node.next);
+                    });
+                } else if (node.type === "end") {
+                    showEndScreen();
+                } else {
+                    // DELAY CHOICE DISPLAY
+                    setTimeout(() => {
+                        showChoices(node.choices);
+                    }, 2500); // 2.5s delay for psychological tension
+                }
+            });
+        }
+
+        function updateVisuals(type) {
+            // FACE IS STATIC BACKGROUND - NO ANIMATION CLASSES
+            els.face.classList.remove('hidden', 'face-evil', 'shake', 'glitch-layer');
+
+            // Just handle slight opacity changes or "Evil" red tint state (static)
+            if (type === 'dark') {
+                els.face.style.opacity = '0';
+            } else {
+                els.face.style.opacity = '1';
+                els.face.classList.remove('hidden');
+            }
+
+            if (type === 'evil') {
+                els.face.classList.add('face-evil');
+            } else if (type === 'dim') {
+                els.face.style.opacity = "0.3";
+            }
+        }
+
+        function typeWriter(text, element, callback) {
+            element.innerHTML = '';
+            element.classList.add('typing-cursor');
+            let i = 0;
+            // Slightly slower typing for horror effect
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 50);
+                } else {
+                    element.classList.remove('typing-cursor');
+                    if (callback) callback();
+                }
+            }
+            type();
+        }
+
+        function showChoices(choices) {
+            els.choices.innerHTML = '';
+            els.inputContainer.classList.add('hidden');
+            els.choices.classList.remove('hidden');
+            els.choices.style.opacity = '1';
+
+            choices.forEach((c, index) => {
+                const btn = document.createElement('button');
+                // Added choice-appear class for floating animation
+                btn.className = "w-full max-w-xs border border-gray-700 bg-gray-900/80 hover:bg-red-900/30 hover:border-red-800 text-gray-200 py-4 px-6 rounded transition-all duration-300 font-kufi text-base mb-3 shadow-lg choice-appear";
+                // Stagger animations slightly
+                btn.style.animationDelay = `${index * 0.3}s`;
+                btn.textContent = c.t;
+                btn.onclick = () => {
+                    // No sound on click
+                    els.choices.style.opacity = '0';
+                    setTimeout(() => {
+                        els.choices.classList.add('hidden');
+                        renderStage(c.next);
+                    }, 500);
+                };
+                els.choices.appendChild(btn);
+            });
+        }
+
+        function showInput(placeholder, callback) {
+            els.choices.classList.add('hidden');
+            els.inputContainer.classList.remove('hidden');
+            els.input.value = '';
+            els.input.placeholder = placeholder;
+            els.input.focus();
+
+            els.submitInput.onclick = () => {
+                const val = els.input.value.trim();
+                if (val.length > 0) {
+                    els.inputContainer.classList.add('hidden');
+                    callback(val);
+                }
+            };
+        }
+
+        function showEndScreen() {
+            const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#&@";
+            const symbol = symbols.charAt(Math.floor(Math.random() * symbols.length));
+
+            els.choices.innerHTML = `
+                <div class="text-center space-y-4 fade-in border border-red-900 p-6 rounded bg-black/80 shadow-[0_0_30px_#8a0b0b]">
+                    <h1 class="text-3xl text-red-600 font-glitch mb-4">أنت مسجون</h1>
+                    <p class="text-gray-400 font-kufi text-sm leading-loose">
+                        لا يمكنك الخروج إلا بإكمال الكود.<br>
+                        رمزك هو:
+                    </p>
+                    <div class="text-6xl font-bold text-white my-6 glitch-layer tracking-widest border-2 border-dashed border-red-900 p-4 inline-block">${symbol}</div>
+                    <p class="text-gray-500 text-xs">
+                        ابحث عن باقي الرموز (30 رمزاً) في تعليقات تيك توك:
+                        <br>
+                        <a href="https://www.tiktok.com/tag/لعنة_قمر" target="_blank" class="text-red-500 font-bold underline mt-2 block text-lg">#لعنة_قمر</a>
+                    </p>
+                    <button onclick="location.reload()" class="mt-8 border border-gray-800 text-gray-500 px-6 py-2 rounded font-kufi text-xs hover:text-white">
+                        إعادة المحاولة
+                    </button>
+                </div>
+            `;
+            els.choices.classList.remove('hidden');
+            els.choices.style.opacity = '1';
+        }
+
+        // --- EVENTS ---
+        els.startBtn.addEventListener('click', () => {
+            initAudio();
+            els.startArea.style.opacity = '0';
+            setTimeout(() => {
+                els.startArea.classList.add('hidden');
+                renderStage(0);
+            }, 500);
+        });
+
+        els.termsBtn.addEventListener('click', () => {
+            els.termsModal.classList.remove('pointer-events-none', 'opacity-0');
+        });
+
+        els.closeTerms.addEventListener('click', () => {
+            els.termsModal.classList.add('pointer-events-none', 'opacity-0');
+        });
+
+    </script>
+</body>
+
+</html>
